@@ -1,7 +1,9 @@
 # inspectrum
 inspectrum is a tool for analysing captured signals, primarily from software-defined radio receivers.
 
-![inspectrum screenshot](/screenshot.jpg)
+This repository is a fork that adds several features to the original inspectrum tool.
+
+![inspectrum screenshot](/screenshot.gif)
 
 ## Features
  * Large (100GB+) file support
@@ -10,34 +12,37 @@ inspectrum is a tool for analysing captured signals, primarily from software-def
  * Cursors for measuring period, symbol rate and extracting symbols
  * Export of selected time period, filtered samples and demodulated data
 
+## Additional fork features
+ * SigMF annotationS edition support 
+ * Optional center frequency support, showing absolute frequencies in the spectrogram
+ * Computations on selected samples:
+   * Symbol rate
+   * Center frequency
+   * Power/RMS
+   * Autocorrelation period
+   * Occupied bandwidth
+   * Modulation classification (OOK/ASK, BPSK/QPSK/8PSK, 2FSK/4FSK/GMSK, OFDM)
+ * Automatic burst detection with a click-to-jump burst list
+ * Export of plot images (PNG)
+
 ## Install
-### Linux
-Install inspectrum with your package manager, it should be present in most distros.
+### Linux Packages
+Compiled packages for Debian 12/13, Ubuntu 22.04/24.04/26.04 LTS,
+Linux Mint 22.x, and Fedora 43/44 are provided in the release.
+It can be installed by running:
 
-### macOS
- * [Homebrew](https://formulae.brew.sh/formula/inspectrum)
- * [MacPorts](https://ports.macports.org/port/inspectrum/)
+    sudo apt-get install ./inspectrum_1.0.0-1+trixie1_amd64.deb
 
-## Windows
- * [radioconda](https://github.com/ryanvolz/radioconda)
- * [conda](https://anaconda.org/conda-forge/inspectrum)
+or:
 
-## Build from source
-### Prerequisites
+    sudo dnf install ./inspectrum-1.0.0-1.fc44.x86_64.rpm
 
- * cmake >= 3.1
- * fftw 3.x
- * [liquid-dsp](https://github.com/jgaeddert/liquid-dsp) >= v1.3.0
- * pkg-config
- * qt5
 
-### Build instructions
+For other platforms or distributions, build from source (see below).
 
-Build instructions can be found here: https://github.com/miek/inspectrum/wiki/Build
+## Run
 
-### Run
-
-    ./inspectrum [filename]
+    inspectrum [filename]
 
 ## Input
 inspectrum supports the following file types:
@@ -56,4 +61,59 @@ inspectrum supports the following file types:
 
 If an unknown file extension is loaded, inspectrum will default to `*.cf32`.
 
+inspectrum can automatically set the sample rate and center frequency from filenames using common SDR naming patterns such as `NAME_CENTERFREQ_SAMPLERATE.ext` or `NAME_CENTERFREQ_SAMPLERATE_TAG.ext`.
+
 Note: 64-bit samples will be truncated to 32-bit before processing, as inspectrum only supports 32-bit internally.
+
+## Build from source
+### Prerequisites
+
+ * C++14 compiler
+ * cmake >= 3.15
+ * fftw 3.x
+ * [liquid-dsp](https://github.com/jgaeddert/liquid-dsp) >= v1.3.0
+ * pkg-config or pkgconf
+ * Qt 6 or Qt 5
+
+### Build instructions
+The commands below use Qt 6. The CMake project also supports Qt 5 and will
+use it if Qt 6 is not installed.
+
+#### Debian 12/13, Ubuntu 22.04/24.04/26.04 LTS, and Linux Mint 22.x
+
+    sudo apt-get update
+    sudo apt-get install build-essential git cmake pkg-config libfftw3-dev libliquid-dev qt6-base-dev
+
+#### Fedora 43/44
+
+    sudo dnf install gcc-c++ git make cmake pkgconf-pkg-config fftw-devel liquid-dsp-devel qt6-qtbase-devel
+
+Do not mix package repositories from unrelated distro releases to obtain
+`libliquid-dev`. If your distro does not provide liquid-dsp development files,
+build liquid-dsp separately or use a supported distro release.
+
+#### Build
+
+    git clone https://github.com/ng88/inspectrum.git
+    cd inspectrum
+    cmake -S . -B build
+    cmake --build build --parallel
+    sudo cmake --install build
+
+#### Building on macOS - Homebrew
+
+    brew install qt fftw cmake pkgconf liquid-dsp
+    git clone https://github.com/ng88/inspectrum.git
+    cd inspectrum
+    cmake -S . -B build -DCMAKE_PREFIX_PATH="$(brew --prefix qt)"
+    cmake --build build --parallel
+    cmake --install build
+
+#### Building on macOS - MacPorts
+
+    sudo port install qt6 fftw-3-single cmake pkgconfig liquid-dsp
+    git clone https://github.com/ng88/inspectrum.git
+    cd inspectrum
+    cmake -S . -B build
+    cmake --build build --parallel
+    sudo cmake --install build
